@@ -6,7 +6,7 @@ Behaviours I've refined and want reused. Each entry is a spec of what the softwa
 
 Philosophy behind all of this: `uxphilosophy.md`. Candidates that didn't make the bar: `cut-patterns.md`.
 
-**Entries:** image compression · image paste, drop and pick · chase missing details before asking · save automatically when sure, ask when not · autofill never overwrites the user · do the calendar arithmetic · default to the likely answer · open exactly where the match is · interruptions don't cost work · salvage something when the smart path fails · one input fills many fields · ask at the moment of need, then carry on · resume only what's worth resuming · the UI notices when you've learned it · setup finishes itself · hand off to the inbox and back
+**Entries:** image compression · image paste, drop and pick · chase missing details before asking · save automatically when sure, ask when not · autofill never overwrites the user · do the calendar arithmetic · default to the likely answer · open exactly where the match is · interruptions don't cost work · salvage something when the smart path fails · pull the useful part out of messy input · one input fills many fields · ask at the moment of need, then carry on · resume only what's worth resuming · teach when needed, stop once learned · setup finishes itself · hand off to the inbox and back · small decisions
 
 ---
 
@@ -153,6 +153,7 @@ outout @ `802fca1` (repo `/Volumes/Abundance/Projects/outout`)
 - Several results, or uncertain details, go to explicit review instead.
 - Saving something that already exists fills that record's blanks instead of creating a duplicate. Then say exactly what was added ("added the price and venue").
 - Once the user has edited the draft, auto-save is off ("this draft was edited. save it when you're ready").
+- No destination yet? Create one inline from the destination picker, and the same submit saves the item into it ("create and save").
 
 ### References
 
@@ -225,11 +226,17 @@ outout @ `802fca1`
 - A new manual event starts next Saturday, 19:00–21:00 (outout).
 - Time lists start at 06:00, with 00:00–05:45 wrapped to the end, so nobody scrolls through the small hours first (backstage).
 - Picking a new date keeps the time already chosen. Turning all-day off gives 19:00–21:00, not midnight.
+- Adding a "Time TBD" event to the calendar opens the editor prefilled 19:00–21:00 on its date (Plans).
 - A new event's date defaults to 3 days from today, because events are rarely created for the same day (backstage).
 - Until the organiser picks an end date, the end is a *suggestion*: as long as this type of event usually runs, and it updates when the type changes. Once they pick one, it's theirs, and moving the start keeps its length (Society).
 
 **Durations: offer answers, not parameters**
 - Offer moments people plan in: "3 hours · Tonight · Tomorrow · 3 days". "Tonight" means until 11pm, and it disappears once 11pm is under 3 hours away, so it's never a uselessly short option (Society).
+
+**Answers seed the next question**
+- Onboarding: the home country pre-fills "where are you based", but only if they haven't answered it. Going back and changing home never overwrites a different base they chose (Society).
+- A new event starts with the organiser's own city and country, and their society if they run just one (Society).
+- Adding to the device calendar picks a writable calendar automatically: the default, then the primary, then any writable one (Nomad).
 
 **Selections**
 - Opening share mode preselects the next two events, which is the usual share (Plans).
@@ -241,8 +248,9 @@ outout @ `802fca1`
 
 - outout @ `802fca1`: `src/lib/drafts.ts` (`manualEventDraft`), `src/components/ui/DateTimePicker.tsx`, `src/lib/eventAllDay.ts`
 - backstage @ `0f90b92`: `components/admin/EventEditor.tsx` (`buildTimeOptions`, `defaultDate`)
-- Society @ `e343cfd` (repo `/Volumes/Abundance/forma/forma-society-app`): `components/event-form.tsx` (`suggestEnd`, `changeStart`), `components/signal-sheet.tsx` (`presetsFrom`), `app/invites.tsx` (`newCode`), `components/location-sheet.tsx` (`backHome`)
-- Plans @ `0c377b1`: `plans/Views/Events/EventListView.swift` (`enterSelectionMode`), `plans/Views/Events/SharePreviewSheet.swift` (`init`, heading suggestions)
+- Society @ `e343cfd` (repo `/Volumes/Abundance/forma/forma-society-app`): `components/event-form.tsx` (`suggestEnd`, `changeStart`), `components/signal-sheet.tsx` (`presetsFrom`), `app/invites.tsx` (`newCode`), `components/location-sheet.tsx` (`backHome`), `app/onboarding/origin.tsx`, `app/event/new.tsx`
+- Plans @ `0c377b1`: `plans/Views/Events/EventListView.swift` (`enterSelectionMode`, the TBD calendar editor), `plans/Views/Events/SharePreviewSheet.swift` (`init`, heading suggestions)
+- Nomad @ `e882b80`: `src/lib/calendar.ts` (`getDefaultCalendarId`)
 
 ---
 
@@ -260,6 +268,7 @@ outout @ `802fca1`
 - Show *why* each result matched on the result tile itself. Hover adds secondary context, never the primary reason.
 - Schedules: a "now" action centres the current item, or the next one if nothing is live. Routine re-renders keep the user's scroll position.
 - Day tabs open on today, or the next day that has something on (Nomad, `src/views/Community.tsx` @ `e882b80`).
+- **Fast answer now, better answer later.** Show instant local results while the slower smart search runs. Merge the smart results in only if they're for the query still in the box. If the slow search fails, the local results stay (Society `app/(tabs)/map.tsx` @ `e343cfd`, Bloomscroll `app/src/AppRouter.tsx`).
 
 ### References
 
@@ -282,12 +291,20 @@ outout @ `802fca1`
 - If background work was cut off mid-way, mark the draft "needs review" rather than dropping it.
 - Show an editable draft early (after ~3s) while the slow work continues, so they're not stuck watching a spinner.
 - **Paywalls:** remember what was skipped because of a limit. After the upgrade, process it automatically. They never re-select their photos.
+- **Quitting:** onboarding answers and the current step persist across app quits and relaunches. They're cleared only once onboarding completes.
+- **Failed sends go back where they came from.** A failed chat message returns to the composer with its text and attachment, and the composer gets focus (Nomad). A failed support message keeps its text and image for a one-tap retry (Plans). A multi-image send stops at the first failure and retries only the rest, in order (Bloomscroll).
+- **Half a success keeps both halves.** If the list is created but adding its first event fails, open the new list with the event waiting as a draft (outout).
+- **Required navigation carries the intent.** "Add event" opens the assistant with the request already sent (Nomad). A backup that has to run on another page navigates there and starts itself, with no second click (Bloomscroll extension).
 
 ### References
 
 - Nomad @ `e882b80`: `src/lib/onboarding-carry.ts`, `src/views/Onboarding.tsx` (`handleSubmitEmail`), `src/views/Login.tsx` (`completeOnboardingFromCarry`)
 - outout @ `802fca1`: `extension/src/background.ts` (`restore-draft`, `capture-status`, `update-draft`), `extension/src/popup.tsx` (3s early draft, `persistDraft`)
-- Plans @ `0c377b1` (repo `/Volumes/Abundance/Projects/plans`): `plans/Views/Events/EventListView.swift`, `retrySkippedScansAfterProUnlock`
+- Plans @ `0c377b1` (repo `/Volumes/Abundance/Projects/plans`): `plans/Views/Events/EventListView.swift`, `retrySkippedScansAfterProUnlock`; `plans/Views/Onboarding/OnboardingView.swift` (persisted step); `plans/Services/ChatStore.swift` (`retry`)
+- Society @ `e343cfd`: `lib/onboarding-store.ts` (persisted onboarding draft)
+- Nomad @ `e882b80`: `src/views/chat/WizardChatScreen.tsx` (failed-send recovery, `pendingMessage`), `src/views/Community.tsx` (`handleAddEvent`)
+- outout @ `802fca1`: `src/pages/Home.tsx` (`pendingDraft`)
+- Bloomscroll @ `489cbfd`: `app/src/components/SupportChat.tsx` (`deliverBatch`), `extension/src/sidepanel/sidepanel.ts` (`prepareRunPage`, `resumePreparedBackup`)
 
 ---
 
@@ -304,10 +321,42 @@ outout @ `802fca1`
 - Say which outcome they got: "filled what we could from the link" vs "couldn't read that one. kept the link, fill in the rest".
 - Only accept unambiguous fallback data. Dates in a URL like `03-04` are ambiguous unless a known site's format settles it.
 - A "paste link" button reads the clipboard and starts straight away. If the clipboard doesn't hold a link, say so ("no event link on your clipboard").
+- Can't fetch the original image? Screenshot the tab and crop to where the image is on screen (outout extension).
+- No event link? The button becomes "find event", a search for title + venue + date. With a link, the label follows the source: "get tickets" for ticket sites, "event page" otherwise (outout).
+- Rate-limited with "we sent a code recently"? Move them to code entry with a countdown, since the code is probably already in their inbox (outout).
+- `mailto:` fails because no mail app is set up? Show the address ("Write to info@forma.city"). That's a normal state, not an error (Society).
+
+**Don't let extras block the action**
+- Check-in is one tap. The photo is optional and comes after, so an upload can't fail the check-in (Society).
+- If location verification isn't available, check in on the honour system rather than blocking (Society).
 
 ### References
 
-outout @ `802fca1`: `src/pages/ManageListPage.tsx` (`runExtraction`, `pasteLink`), `src/lib/urlEventRescue.ts`
+- outout @ `802fca1`: `src/pages/ManageListPage.tsx` (`runExtraction`, `pasteLink`), `src/lib/urlEventRescue.ts`, `extension/src/image.ts` (`readClickedImage`, `captureImage`), `src/lib/eventLinks.ts`, `src/lib/authErrors.ts`
+- Society @ `e343cfd`: `app/settings.tsx` (Help row), `app/place/[id].tsx`, `lib/queries/map.ts` (check-in)
+
+---
+
+## Pull the useful part out of messy input
+
+**Use when:** people paste or share things that contain what you need, along with other stuff.
+
+**What it does for the user:** they paste whatever they have, and the software finds the part it needs. They never trim, retype or reformat.
+
+### Behaviours
+
+- An invite arrives as a whole message. Paste the message and the code is picked out of it (Society).
+- Social answers come in any form (labelled handles, `@name`, bare domains, full URLs). Parse them into deduplicated links with readable labels (backstage).
+- Something shared as text that contains a link gets treated as the link (Plans share extension).
+- ALL-CAPS poster titles (>70% capitals) are displayed in title case (Plans).
+- Codes: strip everything but the digits (see "Hand off to the inbox and back").
+- Nothing usable in the paste? Say what was expected ("No invite code on your clipboard.").
+
+### References
+
+- Society @ `e343cfd`: `app/(auth)/index.tsx` (`paste`, `extractInviteCode`)
+- backstage @ `0f90b92`: `components/admin/social-links.tsx` (`parseSocialLinks`)
+- Plans @ `0c377b1`: `ShareExtension/ShareViewController.swift` (`handleShare`), `plans/Views/Events/EventRow.swift` (`normalizedDisplayTitle`)
 
 ---
 
@@ -342,6 +391,7 @@ backstage @ `0f90b92`: `components/admin/EventEditor.tsx` (`applyVenue`, the `lo
 - Ask inside the blocked result itself (an inline "Share my location" in the chat reply), not upfront at launch.
 - The control shows each state in place: the ask, then "Getting location…", then "✓ Location shared".
 - On grant, resume the original task automatically.
+- Push permission is asked for right after someone first marks an event "interested", the first moment a reminder has obvious value, never at launch (Society `lib/queries/events.ts` @ `e343cfd`).
 
 ### Caveat
 
@@ -372,13 +422,16 @@ Hoffman Tools @ `1356ceb` (repo `/Volumes/Abundance/Projects/hoffmantools`): `js
 
 ---
 
-## The UI notices when you've learned it
+## Teach when needed, stop once learned
 
-**Use when:** keyboard shortcut hints, coach marks or any teaching scaffolding.
+**Use when:** keyboard shortcut hints, coach marks, demos or any teaching scaffolding.
 
-**What it does for the user:** hints are there while they're learning and gone once they've learned. They never dismiss tips by hand.
+**What it does for the user:** help shows up when they hesitate and disappears once they've learned. They never dismiss tips by hand.
 
 ### Behaviours
+
+- Don't lead with instructions. Show them only after a pause (4s in the Plans demo) and point at the physical buttons involved.
+- When they do the real thing (take an actual screenshot), the demo advances on its own.
 
 - Track each control separately.
 - Count distinct **days** a control was used, not presses. Hammering a key in one sitting doesn't count as learning it.
@@ -387,7 +440,8 @@ Hoffman Tools @ `1356ceb` (repo `/Volumes/Abundance/Projects/hoffmantools`): `js
 
 ### References
 
-Bloomscroll @ `489cbfd`: `app/src/screens/Detail.tsx` (`LEARN_DAYS`, `markControlUsed`)
+- Bloomscroll @ `489cbfd`: `app/src/screens/Detail.tsx` (`LEARN_DAYS`, `markControlUsed`)
+- Plans @ `0c377b1`: `plans/Views/Onboarding/DemoScreen.swift` (`showHints`, screenshot notification)
 
 ---
 
@@ -428,3 +482,13 @@ Bloomscroll @ `489cbfd`: `app/src/screens/FirstRunScreen.tsx` (`ExtensionButton`
 ### References
 
 forma-society-app @ `e343cfd` (repo `/Volumes/Abundance/forma/forma-society-app`): `app/(auth)/otp.tsx` (`MAIL_PROVIDERS`, `openInbox`, `pasteCode`, `onComplete`)
+
+---
+
+## Small decisions
+
+One-liners that don't need a full entry.
+
+- **Opening the inbox is the acknowledgement.** No per-row read state. Mark everything read on the way *out*, so the unread dots last the whole visit (Society `app/notifications.tsx` @ `e343cfd`).
+- **Publish stays tappable while incomplete.** Tapping it marks what's missing and scrolls to the first gap. Before that, a quiet "needs date, venue" note. Never a dead disabled button (Society `components/event-form.tsx` `submit`).
+- **Write times like people say them.** A night out ending before noon the next day shows as "10pm – 2am" with no repeated date, and 00:00 reads "midnight" (outout `src/lib/format.ts` @ `802fca1`).

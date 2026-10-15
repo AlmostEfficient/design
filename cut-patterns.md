@@ -91,3 +91,9 @@ The floating "found 12 → scanning → done" pill holds each state for about a 
 **Calendar subscription.** Nomad, `src/hooks/use-calendar-feed-actions.ts`
 Subscribe once instead of exporting each event: `webcal://` for Apple, Google's account chooser for Google, copy-link fallback, and "Reset link" if it leaked.
 *Why cut:* a product decision, not an interface behaviour.
+
+---
+
+## The audit's small decisions
+
+The audit also listed ~100 small decisions across the nine apps. They were checked on 2026-10-15. About 30 were promoted into `patterns.md`. The rest were expected behaviour (optimistic updates with rollback, discard guards, scroll restore, permission repair), debug-only screens, or too specific to one product (festival clash checks, dose locks, map clustering, grain tuning).
