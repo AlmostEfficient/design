@@ -4,8 +4,6 @@ Behaviours I've refined and want reused. Each entry is a spec of what the softwa
 
 **For agents:** implement the behaviours, adapted to the target project's stack and conventions. Read the reference to see how it was done, but don't copy it blindly. Open references at the pinned commit (`git -C <repo> show <commit>:<path>`), not the working tree, because the file may have moved or changed since.
 
-Philosophy behind all of this: `uxphilosophy.md`. Candidates that didn't make the bar: `cut-patterns.md`.
-
 **Entries:** image compression · image paste, drop and pick · chase missing details before asking · save automatically when sure, ask when not · autofill never overwrites the user · do the calendar arithmetic · default to the likely answer · open exactly where the match is · interruptions don't cost work · salvage something when the smart path fails · pull the useful part out of messy input · one input fills many fields · ask at the moment of need, then carry on · resume only what's worth resuming · teach when needed, stop once learned · setup finishes itself · hand off to the inbox and back · small decisions
 
 ---
